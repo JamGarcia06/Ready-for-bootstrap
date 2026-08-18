@@ -41,18 +41,7 @@ class FoodModel extends CI_Model{
 	    ]);
 	}
 
-	public function getStoreName(){
-    return $this->db->get('store_info')->row();
-}
-
-
-	public function updateStoreName($name){
-	    $this->db->where('id', 1);
-
-	    return $this->db->update('store_info', [
-	        'store_name' => $name
-	    ]);
-	}
+	
 }
 
 ?>

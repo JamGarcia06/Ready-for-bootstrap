@@ -15,9 +15,6 @@
 
 	<?php if(isset($food) && $food != null){ ?>
 
-		<h1>
-		<?php echo $store->store_name; ?>
-		James Store</h1>
 
 		<h2>Reserve Food</h2>
 
@@ -58,7 +55,9 @@
 		<hr>
 
 	<?php } ?>
-
+	<?php if(isset($admin) && $admin != null){ ?>
+	    <h1><?php echo $admin->store_name; ?></h1>
+		<?php } ?>
 	<h2>Available Foods</h2>
 
 	<table border="1" cellpadding="10">

@@ -16,21 +16,14 @@ class UserController extends CI_Controller {
 	}
 
 
-	public function index(){
-    if(!$this->session->userdata('is_user_logged_in'))
-    {
-        $this->load->view('userLogin');
-    }
-    else
-    {
-        $data['foods'] = $this->FoodModel->getData();
-        $data['store'] = $this->FoodModel->getStoreName();
-        $data['food'] = null;
+	public function index()
+	{
+	    $data['foods'] = $this->FoodModel->getData();
 
-        $this->load->view('userPage', $data);
-    }
-}
+	    $data['admin'] = $this->db->get('admin_acc')->row();
 
+	    $this->load->view('userPage', $data);
+	}
 
 	public function login()
 	{
@@ -62,57 +55,81 @@ class UserController extends CI_Controller {
 
 
 	public function logout()
-	{
-    $this->session->unset_userdata('user_id');
-    $this->session->unset_userdata('email');
-    $this->session->unset_userdata('is_user_logged_in');
-
+{
     $this->session->sess_destroy();
 
-    redirect('UserController/index');
-	}
+    redirect('UserController/login');
+}
 
-	public function reserve($food_id)
-	{
-		if(!$this->session->userdata('is_user_logged_in'))
+		public function reserve($food_id)
 		{
-			redirect('UserController/index');
-		}
+	    if(!$this->session->userdata('is_user_logged_in'))
+	    {
+	        redirect('UserController/index');
+	    }
 
+	    $data['foods'] = $this->FoodModel->getData();
+	    $data['food'] = $this->FoodModel->getFood($food_id);
 
-		$data['foods'] = $this->FoodModel->getData();
-		$data['food'] = $this->FoodModel->getFood($food_id);
+	    $data['admin'] = $this->db->get('admin_acc')->row();
 
-		$this->load->view('userPage', $data);
+	    $this->load->view('userPage', $data);
 	}
 
 
 	public function saveReservation()
-	{
-		if(!$this->session->userdata('is_user_logged_in'))
-		{
-			redirect('UserController/index');
-		}
+{
+    if(!$this->session->userdata('is_user_logged_in'))
+    {
+        redirect('UserController/index');
+    }
 
+    $food_id = $this->input->post('food_id');
+    $quantity = $this->input->post('quantity');
 
-		$data = [
-			'user_id' => $this->session->userdata('user_id'),
-			'food_id' => $this->input->post('food_id'),
-			'quantity' => $this->input->post('quantity'),
-			'status' => 'Pending',
-			'reservation_time' => date('Y-m-d H:i:s')
-		];
+   
+    $food = $this->FoodModel->getFood($food_id);
 
+  
+    if(!$food)
+    {
+        show_error('Food not found.');
+    }
 
-		if($this->ReservationModel->insertData($data))
-		{
-			redirect('UserController/myReservations');
-		}
-		else
-		{
-			show_error('Error saving reservation');
-		}
-	}
+  
+    if($quantity <= 0)
+    {
+        show_error('Invalid quantity.');
+    }
+
+    
+    if($quantity > $food->quantity)
+    {
+        echo "<h2>Reservation Failed</h2>";
+        echo "<p>Only " . $food->quantity . " " . $food->food_name . " available.</p>";
+        echo "<br>";
+        echo "<a href='" . base_url('index.php/UserController/reserve/'.$food_id) . "'>Go Back</a>";
+        exit;
+    }
+
+   
+    $data = [
+        'user_id' => $this->session->userdata('user_id'),
+        'food_id' => $food_id,
+        'quantity' => $quantity,
+        'status' => 'Pending',
+        'reservation_time' => date('Y-m-d H:i:s')
+    ];
+
+    if($this->ReservationModel->insertData($data))
+    {
+        redirect('UserController/myReservations');
+    }
+    else
+    {
+        show_error('Error saving reservation');
+    }
+}
 
 
 	public function myReservations()

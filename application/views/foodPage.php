@@ -6,7 +6,6 @@
 
 <body>
 
-	<h1>Jamal Store</h1>
 	<h2>Food management</h2>
 
 	<?php if($food == null){ ?>

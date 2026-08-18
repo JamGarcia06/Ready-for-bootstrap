@@ -30,7 +30,7 @@ class AdminController extends CI_Controller {
 
         if($admin){
 
-            $this->session->set_userdata('admin_id', $admin->admin_id);
+           $this->session->set_userdata('admin_id', $admin->id);
             $this->session->set_userdata('admin_email', $admin->email);
             $this->session->set_userdata('is_admin_logged_in', TRUE);
 
@@ -46,15 +46,18 @@ class AdminController extends CI_Controller {
     }
 
 
-    public function adminPage()
+      public function adminPage()
     {
         if(!$this->session->userdata('is_admin_logged_in')){
-
             redirect('AdminController/index');
-
         }
 
-        $this->load->view('adminPage');
+        $admin_id = $this->session->userdata('admin_id');
+
+        $this->db->where('id', $admin_id);
+        $data['admin'] = $this->db->get('admin_acc')->row();
+
+        $this->load->view('adminPage', $data);
     }
 
     public function reservations()
@@ -121,6 +124,35 @@ public function updateStatus($id, $status)
 
     redirect('AdminController/adminPage');
 }
+
+     public function storeSettings()
+    {
+        if(!$this->session->userdata('is_admin_logged_in')){
+            redirect('AdminController/index');
+        }
+
+        $admin_id = $this->session->userdata('admin_id');
+
+        $this->db->where('id', $admin_id);
+
+        $data['admin'] = $this->db->get('admin_acc')->row();
+
+        $this->load->view('storeSettings', $data);
+    }
+
+        public function updateStoreName()
+    {
+        if(!$this->session->userdata('is_admin_logged_in')){
+            redirect('AdminController/index');
+        }
+
+        $admin_id = $this->session->userdata('admin_id');
+        $store_name = $this->input->post('store_name');
+
+        $this->AdminModel->updateStoreName($admin_id, $store_name);
+
+        redirect('AdminController/adminPage');
+    }
 
 }
 
